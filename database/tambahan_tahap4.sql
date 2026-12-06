@@ -1,4 +1,3 @@
--- Jalankan SEKALI di phpMyAdmin: pilih db_findit_campus > tab SQL > tempel > Go.
 USE db_findit_campus;
 
 ALTER TABLE users ADD COLUMN foto_profil VARCHAR(255) NULL AFTER password;

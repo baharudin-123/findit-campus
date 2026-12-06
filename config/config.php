@@ -1,6 +1,6 @@
 <?php
-// Nilai default untuk XAMPP lokal.
-// Di HOSTING jangan edit file ini: buat config/config.local.php (contoh: config.local.example.php).
+
+
 if (is_file(__DIR__ . '/config.local.php')) require __DIR__ . '/config.local.php';
 
 defined('DB_HOST')  || define('DB_HOST', 'localhost');

@@ -1,4 +1,3 @@
--- Jalankan SEKALI di phpMyAdmin (pilih database > tab SQL > tempel > Go).
 -- Untuk pembatas percobaan login (anti tebak-tebak password).
 CREATE TABLE IF NOT EXISTS login_attempts (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
