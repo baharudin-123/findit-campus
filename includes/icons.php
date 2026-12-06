@@ -29,7 +29,7 @@ function auth_field(string $icon, string $name, string $type, string $ph, string
 }
 
 function logo_img(string $class): string {
-    return '<img class="' . $class . '" src="' . url('assets/img/logo-findit.png') . '" alt="FindIt Campus" onerror="this.outerHTML=\'<b>FIND IT</b>\'">';
+    return '<img class="' . $class . '" src="' . url('assets/img/logo3.png') . '" alt="FindIt Campus" onerror="this.outerHTML=\'<b>FIND IT</b>\'">';
 }
 
 function avatar(?string $foto, int $size = 56): string {

@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = strtolower(input('email'));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) { $error = 'Format email tidak valid.'; }
     else {
-        $st = $db->prepare('SELECT id_pengguna FROM users WHERE email = ?'); $st->bind_param('s', $email); $st->execute();
+        $st = $db->prepare('SELECT id_pengguna FROM users WHERE email = ? AND peran <> \'admin\''); $st->bind_param('s', $email); $st->execute();
         if ($u = $st->get_result()->fetch_assoc()) {
             $token = bin2hex(random_bytes(32)); $hash = hash('sha256', $token);
             $st = $db->prepare('INSERT INTO password_resets (id_pengguna, token_hash, kedaluwarsa) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR))');

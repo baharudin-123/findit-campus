@@ -130,3 +130,6 @@ hr.purple{border:0;border-top:2px solid #745c88;margin:18px 0 22px}
 .login-pop p{font-weight:700;font-size:16px;margin:0}
 .login-pop .x{background:#a84bd1;border:2px solid #ff7bd5;width:30px;height:30px}
 .login-pop .btn{background:#745c88;font-size:26px;padding:6px 48px;border-radius:16px;margin-top:6px}
+
+/* tombol kembali ke panel admin (tampil hanya untuk admin) */
+.nav .btn.admin-back{background:#5b2c83;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}

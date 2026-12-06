@@ -4,10 +4,10 @@ admin_guard();
 
 $count = fn(string $sql) => (int)$db->query($sql)->fetch_row()[0];
 $stats = [
-    ['🏠', 'Total Barang Hilang', $count("SELECT COUNT(*) FROM reports WHERE jenis_laporan='Hilang'")],
-    ['❓', 'Total Barang Temuan', $count("SELECT COUNT(*) FROM reports WHERE jenis_laporan='Temuan'")],
-    ['🔍', 'Klaim Menunggu Verifikasi', $count("SELECT COUNT(*) FROM claims WHERE status_kepemilikan='Menunggu'")],
-    ['📋', 'Barang Selesai Diklaim / Dikembalikan', $count("SELECT COUNT(*) FROM reports WHERE status='Selesai'")],
+    ['barang-hilang.jpg', 'Total Barang Hilang', $count("SELECT COUNT(*) FROM reports WHERE jenis_laporan='Hilang'")],
+    ['barang-temuan.jpg', 'Total Barang Temuan', $count("SELECT COUNT(*) FROM reports WHERE jenis_laporan='Temuan'")],
+    ['menunggu-verif.jpg', 'Klaim Menunggu Verifikasi', $count("SELECT COUNT(*) FROM claims WHERE status_kepemilikan='Menunggu'")],
+    ['selesai.jpg', 'Barang Selesai Diklaim / Dikembalikan', $count("SELECT COUNT(*) FROM reports WHERE status='Selesai'")],
 ];
 
 $q = trim($_GET['q'] ?? '');
@@ -20,7 +20,7 @@ $st->execute(); $rows = $st->get_result()->fetch_all(MYSQLI_ASSOC);
 
 admin_header('dashboard', 'Cari barang, laporan...');
 ?>
-<div class="stats"><?php foreach ($stats as $s): ?><div class="stat"><?= $s[0] ?><div style="font-size:14px;margin-top:8px"><?= e($s[1]) ?></div><b><?= $s[2] ?></b></div><?php endforeach; ?></div>
+<div class="stats"><?php foreach ($stats as $s): ?><div class="stat"><img class="stat-ico" src="<?= e(url('assets/img/' . $s[0])) ?>" alt=""><div style="font-size:14px;margin-top:8px"><?= e($s[1]) ?></div><b><?= $s[2] ?></b></div><?php endforeach; ?></div>
 <div class="card"><h3>Aktivitas Laporan &amp; Temuan Terbaru</h3>
   <div class="tw"><table>
     <tr><th>ID</th><th>Barang</th><th>Jenis Laporan</th><th>Lokasi</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr>

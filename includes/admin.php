@@ -83,9 +83,9 @@ function admin_header(string $route, string $placeholder = 'Cari...', bool $sear
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($title) ?> – FIND IT Portal Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(url('admin/assets/admin.css')) ?>?v=1">
+<link rel="stylesheet" href="<?= e(url('admin/assets/admin.css')) ?>?v=4">
 </head><body>
-<aside class="side"><div class="logo">🔎 FIND IT</div>
+<aside class="side"><div class="logo"><img class="logo-img" src="<?= e(url('assets/img/logo3.png')) ?>" alt="FIND IT Campus Lost &amp; Found"></div>
 <?php foreach ($nav as $n): ?><a class="<?= $n[0] === $route ? 'on' : '' ?>" href="<?= e(url('admin/' . $n[3])) ?>"><?= $n[1] ?> <?= $n[2] ?></a><?php endforeach; ?>
 <hr><a class="<?= $route === 'pengaturan' ? 'on' : '' ?>" href="<?= e(url('admin/pengaturan.php')) ?>">⚙️ Pengaturan</a>
 <a href="<?= e(url('index.php')) ?>">🌐 Lihat Website</a></aside>
