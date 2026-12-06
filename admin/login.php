@@ -40,11 +40,7 @@ $f = flash();
 <link rel="stylesheet" href="<?= e(url('admin/assets/admin.css')) ?>?v=4">
 </head><body>
 <div class="login">
-<<<<<<< HEAD
   <div class="l"><div class="logo"><img class="logo-img" src="<?= e(url('assets/img/logo3.png')) ?>" alt="FIND IT Campus Lost &amp; Found"></div></div>
-=======
-  <div class="l"><div class="logo"><img class="logo-img" src="<?= e(url('assets/img/logo2.png')) ?>" alt="FIND IT Campus Lost &amp; Found"></div></div>
->>>>>>> a0b9b1a13ea356cc60d6b15f5a519d553ee82fda
   <div class="r"><form method="post"><?= csrf_field() ?>
     <span class="pill">PORTAL ADMIN</span>
     <h1>Login Admin</h1>
