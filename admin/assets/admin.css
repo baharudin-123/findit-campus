@@ -12,8 +12,12 @@ textarea{resize:vertical;width:100%}
 .login .l{flex:0 0 45%;background:var(--side);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center}
 .logo{font-size:64px;font-weight:700;letter-spacing:-2px}
 .logo small{display:block;font-size:16px;font-weight:400;letter-spacing:0}
+<<<<<<< HEAD
 .logo-img{display:block;width:100%;height:auto;background:#fff;border-radius:16px;padding:10px 14px}
 .login .l .logo{width:min(380px,80%)}
+=======
+.logo-img{display:block;width:100%;height:auto}.login .l .logo{width:min(380px,80%)}
+>>>>>>> a0b9b1a13ea356cc60d6b15f5a519d553ee82fda
 .login .r{flex:1;background:#fff;display:flex;align-items:center;justify-content:center}
 .login form{width:min(380px,86%);display:flex;flex-direction:column;gap:10px}
 .pill{align-self:center;background:var(--pri-l);color:#8a3fa8;font-weight:700;padding:6px 22px;border-radius:99px}

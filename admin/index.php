@@ -7,7 +7,11 @@ $stats = [
     ['barang-hilang.jpg', 'Total Barang Hilang', $count("SELECT COUNT(*) FROM reports WHERE jenis_laporan='Hilang'")],
     ['barang-temuan.jpg', 'Total Barang Temuan', $count("SELECT COUNT(*) FROM reports WHERE jenis_laporan='Temuan'")],
     ['menunggu-verif.jpg', 'Klaim Menunggu Verifikasi', $count("SELECT COUNT(*) FROM claims WHERE status_kepemilikan='Menunggu'")],
+<<<<<<< HEAD
     ['selesai.jpg', 'Barang Selesai Diklaim / Dikembalikan', $count("SELECT COUNT(DISTINCT r.id_laporan) FROM reports r JOIN claims c ON c.id_laporan = r.id_laporan WHERE r.status='Selesai' AND c.status_kepemilikan='Disetujui'")],
+=======
+    ['selesai.jpg', 'Barang Selesai Diklaim / Dikembalikan', $count("SELECT COUNT(*) FROM reports WHERE status='Selesai'")],
+>>>>>>> a0b9b1a13ea356cc60d6b15f5a519d553ee82fda
 ];
 
 $q = trim($_GET['q'] ?? '');

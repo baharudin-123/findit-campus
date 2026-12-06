@@ -1,7 +1,3 @@
--- Jalankan SEKALI di phpMyAdmin: pilih database > tab SQL > tempel > Go.
--- (Di hosting, hapus baris "USE ..." bila nama database berbeda.)
--- Import SETELAH install_hosting.sql / findit_campus.sql + tambahan.sql + tambahan_tahap4.sql.
-
 -- Kolom tambahan untuk Data Pengguna di panel admin
 ALTER TABLE users
   MODIFY peran ENUM('mahasiswa','dosen','staf','admin') NOT NULL DEFAULT 'mahasiswa',
@@ -21,5 +17,4 @@ INSERT IGNORE INTO settings (kunci, nilai) VALUES
 ('notif_email_klaim', '0'),
 ('lokasi_pengambilan', '');
 
--- Menjadikan sebuah akun sebagai admin (ganti emailnya):
--- UPDATE users SET peran='admin' WHERE email='emailanda@gmail.com';
+

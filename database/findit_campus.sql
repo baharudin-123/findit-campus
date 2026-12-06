@@ -3,19 +3,6 @@
 -- Database: db_findit_campus
 -- DBMS: MySQL / MariaDB (XAMPP)
 -- Charset: utf8mb4
---
--- Cara pakai:
--- 1. Buka phpMyAdmin.
--- 2. Pilih tab Import.
--- 3. Pilih file findit_campus.sql ini, lalu klik Import/Go.
---
--- Catatan:
--- - Password pengguna harus disimpan sebagai hash dari PHP
---   menggunakan password_hash(), bukan teks biasa.
--- - File foto/bukti disimpan di folder uploads; database hanya
---   menyimpan path relatifnya.
--- - Sesuaikan ENUM status dengan keputusan final kelompok/SRS.
--- ============================================================
 
 CREATE DATABASE IF NOT EXISTS db_findit_campus
   CHARACTER SET utf8mb4
@@ -188,20 +175,3 @@ INSERT IGNORE INTO categories (nama_kategori, deskripsi) VALUES
 ('Lainnya', 'Barang yang tidak termasuk kategori lainnya');
 
 -- ------------------------------------------------------------
--- CONTOH QUERY PEMERIKSAAN
--- Jalankan secara terpisah setelah import jika diperlukan:
---
--- SELECT * FROM users;
--- SELECT * FROM categories;
--- SELECT * FROM reports;
--- SELECT * FROM claims;
--- SELECT * FROM riwayat_status;
---
--- Catatan desain:
--- - Tidak ada akun admin default. Buat akun melalui aplikasi,
---   lalu berikan peran admin melalui proses yang dikendalikan.
--- - Validasi bahwa klaim hanya diajukan pada laporan berjenis
---   'Temuan' harus dilakukan di backend PHP.
--- - Pemeriksaan hak akses pemilik laporan dan admin juga wajib
---   dilakukan di backend pada setiap operasi.
--- ============================================================

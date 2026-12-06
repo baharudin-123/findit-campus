@@ -1,5 +1,4 @@
 <?php
-/** Ikon SVG inline (gaya outline). */
 function icon(string $name, int $size = 22): string {
     $p = [
         'mail'   => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',

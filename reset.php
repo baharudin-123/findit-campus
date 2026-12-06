@@ -4,7 +4,11 @@ require_once __DIR__ . '/includes/functions.php';
 $token = $_POST['token'] ?? $_GET['token'] ?? '';
 $hash = hash('sha256', $token);
 
+<<<<<<< HEAD
 $st = $db->prepare('SELECT pr.id_reset, pr.id_pengguna FROM password_resets pr JOIN users u ON u.id_pengguna = pr.id_pengguna WHERE pr.token_hash = ? AND pr.dipakai = 0 AND pr.kedaluwarsa > NOW() AND u.peran <> \'admin\'');
+=======
+$st = $db->prepare('SELECT pr.id_reset, pr.id_pengguna FROM password_resets pr JOIN users u ON u.id_pengguna = pr.id_pengguna WHERE pr.token_hash = ? AND pr.dipakai = 0 AND pr.kedaluwarsa > NOW() AND u.peran <> 'admin'');
+>>>>>>> a0b9b1a13ea356cc60d6b15f5a519d553ee82fda
 $st->bind_param('s', $hash); $st->execute();
 $r = $st->get_result()->fetch_assoc();
 

@@ -4,8 +4,12 @@ $u = current_user();
 if ($u && $u['peran'] === 'admin') redirect('admin/index.php');
 
 $sent = false; $debugLink = null; $error = ''; $email = '';
+<<<<<<< HEAD
 $manual = !APP_DEBUG && !(defined('EMAIL_AKTIF') && EMAIL_AKTIF);   // hosting tanpa email
 if (!$manual && $_SERVER['REQUEST_METHOD'] === 'POST') {
+=======
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+>>>>>>> a0b9b1a13ea356cc60d6b15f5a519d553ee82fda
     csrf_check();
     $email = strtolower(input('email'));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -24,7 +28,11 @@ if (!$manual && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $skema = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
                 $link = $skema . '://' . $_SERVER['HTTP_HOST'] . url('admin/reset.php?token=' . $token);
                 if (APP_DEBUG) $debugLink = $link;   // mode testing: tanpa SMTP
+<<<<<<< HEAD
                 else { require_once __DIR__ . '/../includes/mailer.php'; kirim_email($email, 'Reset Kata Sandi Admin FindIt Campus', "Klik tautan berikut untuk mengatur ulang kata sandi (berlaku 1 jam):\n$link\n\nJika Anda tidak merasa meminta ini, abaikan email ini."); }
+=======
+                else @mail($email, 'Reset Kata Sandi Admin FindIt Campus', "Klik tautan berikut (berlaku 1 jam):\n$link", 'From: noreply@' . $_SERVER['HTTP_HOST']);
+>>>>>>> a0b9b1a13ea356cc60d6b15f5a519d553ee82fda
             }
         }
         $sent = true; // pesan sama untuk email terdaftar maupun tidak
@@ -39,6 +47,7 @@ if (!$manual && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <link rel="stylesheet" href="<?= e(url('admin/assets/admin.css')) ?>?v=4">
 </head><body>
 <div class="login">
+<<<<<<< HEAD
   <div class="l"><div class="logo"><img class="logo-img" src="<?= e(url('assets/img/logo3.png')) ?>" alt="FIND IT Campus Lost &amp; Found"></div></div>
   <div class="r">
 <?php if ($manual): ?>
@@ -50,6 +59,11 @@ if (!$manual && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <a class="btn" href="<?= e(url('admin/login.php')) ?>" style="text-align:center;text-decoration:none">Kembali ke Login Admin</a>
   </form>
 <?php elseif ($sent): ?>
+=======
+  <div class="l"><div class="logo"><img class="logo-img" src="<?= e(url('assets/img/logo2.png')) ?>" alt="FIND IT Campus Lost &amp; Found"></div></div>
+  <div class="r">
+<?php if ($sent): ?>
+>>>>>>> a0b9b1a13ea356cc60d6b15f5a519d553ee82fda
   <form onsubmit="return false">
     <span class="pill">PORTAL ADMIN</span>
     <h1>Email Terkirim!</h1>
