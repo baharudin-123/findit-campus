@@ -5,7 +5,7 @@ require_once __DIR__ . '/includes/reports.php';
 require_once __DIR__ . '/includes/status_label.php';
 require_login();
 
-$st = $db->prepare('SELECT c.*, r.nama_barang, r.foto, r.lokasi, r.status AS status_laporan, r.id_pengguna AS id_penemu, f.nama AS penemu, f.email AS email_penemu
+$st = $db->prepare('SELECT c.*, r.nama_barang, r.foto, r.lokasi, r.status AS status_laporan, r.id_pengguna AS id_penemu, f.nama AS penemu, f.email AS email_penemu, f.no_hp AS hp_penemu
     FROM claims c JOIN reports r ON r.id_laporan = c.id_laporan JOIN users f ON f.id_pengguna = r.id_pengguna
     WHERE c.id_klaim = ? AND c.id_pengguna = ?');
 $id = (int)($_GET['id'] ?? 0); $uid = current_user()['id'];
@@ -15,7 +15,9 @@ if (!$c) { flash('error', 'Klaim tidak ditemukan.'); redirect('status.php?tab=kl
 
 require __DIR__ . '/includes/header.php'; ?>
 <?= back_button('status.php?tab=klaim') ?>
-<?php if ($c['status_kepemilikan'] === 'Disetujui'): ?>
+<?php if ($c['status_kepemilikan'] === 'Disetujui' && $c['status_laporan'] === 'Dibatalkan'): ?>
+  <div class="flash error" style="margin:16px 0">Laporan barang ini dibatalkan oleh admin. Hubungi admin kalau ada pertanyaan.</div>
+<?php elseif ($c['status_kepemilikan'] === 'Disetujui'): ?>
   <div class="flash success" style="margin:16px 0"><?= $c['status_laporan'] === 'Selesai' ? 'Barang sudah dikembalikan kepada kamu. Proses klaim selesai.' : 'Selamat! Pengajuan barang klaim kamu telah disetujui oleh administrator FindIt Campus' ?></div>
 <?php endif; ?>
 <div class="panel detail">
@@ -31,11 +33,14 @@ require __DIR__ . '/includes/header.php'; ?>
     <?php if ($c['catatan_admin']): ?><p><b>Catatan admin :</b> <?= nl2br(e($c['catatan_admin'])) ?></p><?php endif; ?>
   </div>
 </div>
-<?php if ($c['status_kepemilikan'] === 'Disetujui'): ?>
+<?php if ($c['status_kepemilikan'] === 'Disetujui' && !in_array($c['status_laporan'], ['Selesai', 'Dibatalkan'], true)):
+  $wa = wa_link($c['hp_penemu'], 'Halo ' . $c['penemu'] . ', saya pengklaim barang "' . $c['nama_barang'] . '" di FindIt Campus. Klaim saya sudah disetujui admin, kapan kita bisa ketemu?'); ?>
   <div class="panel" style="max-width:520px;margin:20px auto;text-align:center">
-    <h2>Informasi Kontak Penemu</h2><p><b><?= e($c['penemu']) ?></b><br><?= e($c['email_penemu']) ?></p>
-    <p>Kamu dapat menghubungi melalui chat.</p>
-    <a class="btn big" href="<?= url('chat.php?dengan=' . (int)$c['id_penemu']) ?>">Mulai Chat</a>
+    <h2>Informasi Kontak Penemu</h2>
+    <p><b><?= e($c['penemu']) ?></b><br><?= e($c['email_penemu']) ?><?php if ($c['hp_penemu']): ?><br><?= e($c['hp_penemu']) ?><?php endif; ?></p>
+    <p>Hubungi penemu untuk janjian pengambilan barang.</p>
+    <?php if ($wa): ?><a class="btn big" href="<?= e($wa) ?>" target="_blank" rel="noopener">Hubungi via WhatsApp</a>
+    <?php else: ?><a class="btn big" href="mailto:<?= e($c['email_penemu']) ?>?subject=<?= rawurlencode('Pengambilan barang: ' . $c['nama_barang']) ?>">Hubungi via Email</a><?php endif; ?>
   </div>
 <?php endif; ?>
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -65,3 +65,39 @@ function claim_badge(string $s): string {
     $cls = ['Menunggu' => 'b-w', 'Disetujui' => 'b-t', 'Ditolak' => 'b-d'][$s] ?? 'b-w';
     return '<span class="badge ' . $cls . '">' . e($s) . '</span>';
 }
+
+/**
+ * Sinkronkan status klaim dengan status laporan barang temuan yang mau dipasang.
+ * Return pesan error (belum ada yang ditulis) atau null kalau aman. Panggil di dalam transaksi,
+ * SEBELUM UPDATE reports.
+ *  - Menunggu Pengembalian / Selesai : wajib ada klaim Disetujui.
+ *  - Belum Ditemukan                 : klaim Disetujui dikembalikan ke "Menunggu" (diverifikasi ulang).
+ *  - Dibatalkan                      : klaim TIDAK diubah (cuma tampil "Dibatalkan"), jadi bisa dipulihkan.
+ */
+function sync_claims_on_status(mysqli $db, array $r, string $baru): ?string {
+    if ($r['jenis_laporan'] !== 'Temuan' || $r['status'] === $baru) return null;
+    $id = (int)$r['id_laporan'];
+    $st = $db->prepare("SELECT COUNT(*) FROM claims WHERE id_laporan = ? AND status_kepemilikan = 'Disetujui'");
+    $st->bind_param('i', $id); $st->execute();
+    $adaSetuju = (int)$st->get_result()->fetch_row()[0] > 0;
+
+    if (in_array($baru, ['Menunggu Pengembalian', 'Selesai'], true) && !$adaSetuju)
+        return 'Status "' . $baru . '" hanya bisa dipakai kalau sudah ada klaim yang disetujui. Setujui klaimnya dulu di menu Pengajuan Klaim (kalau klaimnya sudah Ditolak, klik "Buka Kembali" lalu setujui).';
+
+    if ($baru === 'Belum Ditemukan' && $adaSetuju) {
+        $cat = 'Persetujuan dibatalkan: status barang dikembalikan ke Ditemukan. Perlu diverifikasi ulang.';
+        $st = $db->prepare("UPDATE claims SET status_kepemilikan = 'Menunggu', catatan_admin = ? WHERE id_laporan = ? AND status_kepemilikan = 'Disetujui'");
+        $st->bind_param('si', $cat, $id); $st->execute();
+    }
+    return null;
+}
+
+/** Link WhatsApp dari nomor HP (0812... atau +62812... jadi 62812...). Null kalau nomor tidak valid. */
+function wa_link(?string $hp, string $pesan = ''): ?string {
+    $n = preg_replace('/\D+/', '', (string)$hp);
+    if ($n === '') return null;
+    if (str_starts_with($n, '0')) $n = '62' . substr($n, 1);
+    elseif (str_starts_with($n, '8')) $n = '62' . $n;
+    if (strlen($n) < 9 || strlen($n) > 15) return null;
+    return 'https://wa.me/' . $n . ($pesan !== '' ? '?text=' . rawurlencode($pesan) : '');
+}

@@ -46,6 +46,13 @@ function klaim_sbadge(string $s): string {
     $l = $s === 'Menunggu' ? 'Menunggu Verifikasi' : $s;
     return '<span class="b ' . $c . '">' . e($l) . '</span>';
 }
+/** Status klaim yang mengikuti status barang (Disetujui + Menunggu Pengembalian / Selesai). */
+function klaim_progress_sbadge(string $klaim, string $laporan): string {
+    if ($laporan === 'Dibatalkan' && $klaim !== 'Ditolak') return '<span class="b gray">Dibatalkan</span>';
+    if ($klaim === 'Disetujui' && $laporan === 'Selesai') return '<span class="b green">Selesai (Dikembalikan)</span>';
+    if ($klaim === 'Disetujui' && $laporan === 'Menunggu Pengembalian') return '<span class="b yel">Disetujui · Menunggu Pengembalian</span>';
+    return klaim_sbadge($klaim);
+}
 function thumb(?string $foto, string $emoji = '📦', string $cls = 'th'): string {
     return '<span class="' . $cls . '">' . ($foto ? '<img src="' . e(url($foto)) . '" alt="">' : $emoji) . '</span>';
 }
@@ -83,9 +90,9 @@ function admin_header(string $route, string $placeholder = 'Cari...', bool $sear
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($title) ?> – FIND IT Portal Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(url('admin/assets/admin.css')) ?>?v=1">
+<link rel="stylesheet" href="<?= e(url('admin/assets/admin.css')) ?>?v=4">
 </head><body>
-<aside class="side"><div class="logo">🔎 FIND IT</div>
+<aside class="side"><div class="logo"><img class="logo-img" src="<?= e(url('assets/img/logo3.png')) ?>" alt="FIND IT Campus Lost &amp; Found"></div>
 <?php foreach ($nav as $n): ?><a class="<?= $n[0] === $route ? 'on' : '' ?>" href="<?= e(url('admin/' . $n[3])) ?>"><?= $n[1] ?> <?= $n[2] ?></a><?php endforeach; ?>
 <hr><a class="<?= $route === 'pengaturan' ? 'on' : '' ?>" href="<?= e(url('admin/pengaturan.php')) ?>">⚙️ Pengaturan</a>
 <a href="<?= e(url('index.php')) ?>">🌐 Lihat Website</a></aside>

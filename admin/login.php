@@ -37,19 +37,19 @@ $f = flash();
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FIND IT – Login Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(url('admin/assets/admin.css')) ?>?v=1">
+<link rel="stylesheet" href="<?= e(url('admin/assets/admin.css')) ?>?v=4">
 </head><body>
 <div class="login">
-  <div class="l"><div class="logo">🔎 FIND IT<small>Campus Lost &amp; Found</small></div></div>
+  <div class="l"><div class="logo"><img class="logo-img" src="<?= e(url('assets/img/logo3.png')) ?>" alt="FIND IT Campus Lost &amp; Found"></div></div>
   <div class="r"><form method="post"><?= csrf_field() ?>
     <span class="pill">PORTAL ADMIN</span>
     <h1>Login Admin</h1>
     <p class="s">Masuk menggunakan akun pengurus yang terdaftar.</p>
     <label>Email</label><input type="email" name="email" value="<?= e($email) ?>" autocomplete="username">
     <label>Kata Sandi</label>
-    <div class="pwrap"><input type="password" name="password" placeholder="Kata Sandi..." autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Tampilkan kata sandi">👁</button></div>
-    <div class="row"><span></span><a href="<?= e(url('lupa.php')) ?>">Lupa Kata Sandi ?</a></div>
-    <div class="err"><?= e($error ?: ($f['msg'] ?? '')) ?></div>
+    <div class="pwrap"><input type="password" name="password" placeholder="Kata Sandi..." autocomplete="current-password"><button type="button" class="eye" data-eye aria-label="Tampilkan kata sandi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button></div>
+    <div class="row"><span></span><a href="<?= e(url('admin/lupa.php')) ?>">Lupa Kata Sandi ?</a></div>
+    <div class="<?= !$error && ($f['type'] ?? '') === 'success' ? 'ok' : 'err' ?>"><?= e($error ?: ($f['msg'] ?? '')) ?></div>
     <button class="btn">Masuk</button>
     <a class="btn-o" href="<?= e(url('index.php')) ?>">Kembali ke Website</a>
   </form></div>

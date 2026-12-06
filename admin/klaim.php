@@ -32,6 +32,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $db->commit();
             flash('success', $aksi === 'setuju' ? 'Klaim disetujui.' : 'Klaim ditolak.');
+        } elseif ($aksi === 'ubah') {
+            $t = $_POST['status_baru'] ?? '';
+            if (!in_array($t, ['menunggu', 'pengembalian', 'selesai', 'dibatalkan', 'ditolak'], true)) { flash('error', 'Status tidak valid.'); redirect('admin/klaim.php'); }
+            if ($t === 'ditolak' && mb_strlen($catatan) < 3) { flash('error', 'Isi catatan admin sebagai alasan penolakan.'); redirect('admin/klaim.php'); }
+            if (in_array($t, ['pengembalian', 'selesai'], true)) {
+                $st = $db->prepare("SELECT COUNT(*) FROM claims WHERE id_laporan = ? AND status_kepemilikan = 'Disetujui' AND id_klaim <> ?");
+                $st->bind_param('ii', $rid, $id); $st->execute();
+                if ((int)$st->get_result()->fetch_row()[0] > 0) { flash('error', 'Sudah ada klaim lain yang disetujui untuk barang ini.'); redirect('admin/klaim.php'); }
+            }
+            $lamaR = $c['status_laporan']; $newR = $lamaR; $newC = $c['status_kepemilikan']; $cat = $catatan !== '' ? $catatan : null;
+            $aktif = in_array($lamaR, ['Menunggu Pengembalian', 'Selesai'], true);
+            if ($t === 'menunggu')     { $newC = 'Menunggu'; $cat = null; if ($aktif) $newR = 'Belum Ditemukan'; }
+            elseif ($t === 'pengembalian') { $newC = 'Disetujui'; $newR = 'Menunggu Pengembalian'; }
+            elseif ($t === 'selesai')  { $newC = 'Disetujui'; $newR = 'Selesai'; }
+            elseif ($t === 'dibatalkan') { $newR = 'Dibatalkan'; $cat = $c['catatan_admin']; }
+            elseif ($t === 'ditolak')  { $newC = 'Ditolak'; if ($c['status_kepemilikan'] === 'Disetujui' && $aktif) $newR = 'Belum Ditemukan'; }
+            $db->begin_transaction();
+            $st = $db->prepare('UPDATE claims SET status_kepemilikan = ?, id_admin = ?, catatan_admin = ? WHERE id_klaim = ?');
+            $st->bind_param('sisi', $newC, $me, $cat, $id); $st->execute();
+            if ($newR !== $lamaR) {
+                $st = $db->prepare('UPDATE reports SET status = ? WHERE id_laporan = ?'); $st->bind_param('si', $newR, $rid); $st->execute();
+                log_status($db, $rid, $me, $lamaR, $newR, 'Diubah dari Pengajuan Klaim ' . kode_klaim($id));
+            }
+            $db->commit();
+            flash('success', 'Status klaim diperbarui.');
+        } elseif ($aksi === 'buka') {
+            if ($c['status_kepemilikan'] !== 'Ditolak') { flash('error', 'Hanya klaim yang ditolak yang bisa dibuka kembali.'); redirect('admin/klaim.php'); }
+            $st = $db->prepare("UPDATE claims SET status_kepemilikan = 'Menunggu', catatan_admin = NULL WHERE id_klaim = ? AND status_kepemilikan = 'Ditolak'");
+            $st->bind_param('i', $id); $st->execute();
+            flash('success', 'Klaim dibuka kembali dan menunggu verifikasi. Kalau status barang masih Dibatalkan/Selesai, ubah dulu di menu Barang Temuan sebelum menyetujui.');
         } elseif ($aksi === 'selesai') {
             if ($c['status_kepemilikan'] !== 'Disetujui') { flash('error', 'Hanya klaim yang disetujui yang bisa diselesaikan.'); redirect('admin/klaim.php'); }
             $st = $db->prepare("UPDATE reports SET status = 'Selesai' WHERE id_laporan = ?"); $st->bind_param('i', $rid); $st->execute();
@@ -73,7 +103,7 @@ admin_header('klaim', 'Cari barang atau pemohon...');
     <tr><td><?= e(kode_klaim($id)) ?></td><td><?= thumb($k['foto']) ?><?= e($k['nama_barang']) ?></td>
       <td><?= e($k['pemohon']) ?><small><?= e($k['email_pemohon']) ?></small></td>
       <td><?= $k['bukti_kepemilikan'] ? thumb($k['bukti_kepemilikan']) : '' ?><?= e(mb_strimwidth($k['alasan_klaim'], 0, 40, '…')) ?></td>
-      <td><?= e(tgl_pendek($k['tanggal_klaim'])) ?></td><td><?= klaim_sbadge($k['status_kepemilikan']) ?></td>
+      <td><?= e(tgl_pendek($k['tanggal_klaim'])) ?></td><td><?= klaim_progress_sbadge($k['status_kepemilikan'], $k['status_laporan']) ?></td>
       <td><?php if ($k['status_kepemilikan'] === 'Menunggu'): ?><button type="button" class="act" data-open="t-v<?= $id ?>">Verifikasi</button><?php endif; ?><button type="button" class="lnk" data-open="t-d<?= $id ?>">Detail</button></td></tr>
     <?php endforeach; if (!$rows): ?><tr><td colspan="7">Tidak ada pengajuan.</td></tr><?php endif; ?>
   </table></div>
@@ -89,12 +119,18 @@ admin_header('klaim', 'Cari barang atau pemohon...');
     . ($k['bukti_kepemilikan'] ? '<div class="sub"><b>Foto Bukti</b><br><a href="' . e(url($k['bukti_kepemilikan'])) . '" target="_blank" rel="noopener"><img src="' . e(url($k['bukti_kepemilikan'])) . '" alt="Bukti" style="max-width:100%;max-height:220px;border-radius:6px;margin-top:6px"></a></div>' : '<div class="sub"><i>Tidak ada foto bukti.</i></div>')
     . '</div>'; ?>
 <template id="t-d<?= $id ?>">
-  <div class="mh"><h3>Detail Klaim <?= e($kode) ?> <?= klaim_sbadge($k['status_kepemilikan']) ?></h3><button type="button" class="x" data-x>✕</button></div>
+  <div class="mh"><h3>Detail Klaim <?= e($kode) ?> <?= klaim_progress_sbadge($k['status_kepemilikan'], $k['status_laporan']) ?></h3><button type="button" class="x" data-x>✕</button></div>
   <?= $info ?>
   <?php if ($k['status_kepemilikan'] !== 'Menunggu'): ?><div class="info"><b>Keputusan Admin</b><div class="sub">Oleh: <?= e($k['pemeriksa'] ?? '-') ?><br>Catatan: <?= $k['catatan_admin'] ? nl2br(e($k['catatan_admin'])) : '-' ?></div></div><?php endif; ?>
-  <form method="post" class="bt"><?= csrf_field() ?><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="tab" value="<?= e($tab) ?>">
-    <?php if ($k['status_kepemilikan'] === 'Disetujui' && $k['status_laporan'] === 'Menunggu Pengembalian'): ?><button class="act" name="aksi" value="selesai">Tandai Barang Sudah Dikembalikan</button><?php endif; ?>
-    <button type="button" class="btn-o" data-x>Tutup</button></form>
+<?php $cur = $k['status_kepemilikan'] === 'Menunggu' ? 'menunggu' : ($k['status_kepemilikan'] === 'Ditolak' ? 'ditolak'
+      : ($k['status_laporan'] === 'Selesai' ? 'selesai' : ($k['status_laporan'] === 'Dibatalkan' ? 'dibatalkan' : 'pengembalian')));
+  $opsi = ['menunggu' => 'Menunggu Verifikasi', 'pengembalian' => 'Disetujui – Menunggu Pengembalian', 'selesai' => 'Selesai (Barang Dikembalikan)', 'dibatalkan' => 'Dibatalkan', 'ditolak' => 'Ditolak']; ?>
+  <div class="info"><b>Status Barang Temuan</b><div class="sub"><?= sbadge('Temuan', $k['status_laporan']) ?></div></div>
+  <form method="post" style="display:flex;flex-direction:column;gap:10px"><?= csrf_field() ?><input type="hidden" name="aksi" value="ubah"><input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="tab" value="<?= e($tab) ?>">
+    <label>Ubah Status</label>
+    <select name="status_baru"><?php foreach ($opsi as $v => $l): ?><option value="<?= $v ?>" <?= $v === $cur ? 'selected' : '' ?>><?= e($l) ?></option><?php endforeach; ?></select>
+    <label>Catatan Admin (wajib bila memilih Ditolak)</label><textarea name="catatan_admin" rows="2"></textarea>
+    <div class="bt"><button type="button" class="btn-o" data-x>Tutup</button><button class="act">Simpan Status</button></div></form>
 </template>
 <?php if ($k['status_kepemilikan'] === 'Menunggu'): ?>
 <template id="t-v<?= $id ?>">

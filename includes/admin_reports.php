@@ -19,11 +19,15 @@ function handle_report_post(mysqli $db, int $adminId, string $jenis): void {
             if (!$err) { try { $baru = save_image('foto', 'reports'); } catch (RuntimeException $ex) { $err[] = $ex->getMessage(); } }
             if ($err) { flash('error', implode(' ', $err)); redirect($back); }
             $foto = $baru ?: $r['foto'];
+            $db->begin_transaction();
+            $msg = sync_claims_on_status($db, $r, $d['status']);
+            if ($msg) { $db->rollback(); if ($baru) delete_file($baru); flash('error', $msg); redirect($back); }
             $st = $db->prepare('UPDATE reports SET id_kategori=?, nama_barang=?, deskripsi=?, lokasi=?, tanggal_kejadian=?, foto=?, status=? WHERE id_laporan=?');
             $st->bind_param('issssssi', $d['id_kategori'], $d['nama_barang'], $d['deskripsi'], $d['lokasi'], $d['tanggal_kejadian'], $foto, $d['status'], $id);
             $st->execute();
-            if ($baru) delete_file($r['foto']);
             log_status($db, $id, $adminId, $r['status'], $d['status'], 'Diubah oleh admin');
+            $db->commit();
+            if ($baru) delete_file($r['foto']);
             flash('success', 'Perubahan disimpan.'); redirect($back);
         }
 

@@ -5,13 +5,13 @@ require_once __DIR__ . '/includes/upload.php';
 require_login();
 
 $uid = current_user()['id'];
-$st = $db->prepare('SELECT nama, email, password, foto_profil, tanggal_dibuat FROM users WHERE id_pengguna = ?');
+$st = $db->prepare('SELECT nama, email, no_hp, password, foto_profil, tanggal_dibuat FROM users WHERE id_pengguna = ?');
 $st->bind_param('i', $uid); $st->execute(); $me = $st->get_result()->fetch_assoc();
 
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $nama = input('nama'); $cur = $_POST['sandi_lama'] ?? ''; $new = $_POST['sandi_baru'] ?? ''; $conf = $_POST['sandi_konfirmasi'] ?? '';
+    $nama = input('nama'); $hp = input('no_hp'); $cur = $_POST['sandi_lama'] ?? ''; $new = $_POST['sandi_baru'] ?? ''; $conf = $_POST['sandi_konfirmasi'] ?? '';
     $ubahSandi = ($cur . $new . $conf) !== '';
     if ($nama === '' || mb_strlen($nama) > 100) $errors[] = 'Nama lengkap wajib diisi (maks 100 karakter).';
     if ($ubahSandi) {
@@ -19,12 +19,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (strlen($new) < 8) $errors[] = 'Kata sandi baru minimal 8 karakter.';
         if ($new !== $conf) $errors[] = 'Konfirmasi kata sandi baru tidak cocok.';
     }
+    if ($hp !== '' && !preg_match('/^\+?[0-9 \-]{9,20}$/', $hp)) $errors[] = 'Nomor HP tidak valid (contoh: 08123456789).';
     $foto = null;
     if (!$errors) { try { $foto = save_image('foto', 'profil'); } catch (RuntimeException $ex) { $errors[] = $ex->getMessage(); } }
     if (!$errors) {
         $path = $foto ?: $me['foto_profil'];
-        $st = $db->prepare('UPDATE users SET nama = ?, foto_profil = ? WHERE id_pengguna = ?');
-        $st->bind_param('ssi', $nama, $path, $uid); $st->execute();
+        $hpDb = $hp !== '' ? $hp : null;
+        $st = $db->prepare('UPDATE users SET nama = ?, no_hp = ?, foto_profil = ? WHERE id_pengguna = ?');
+        $st->bind_param('sssi', $nama, $hpDb, $path, $uid); $st->execute();
         if ($foto) delete_file($me['foto_profil']);
         if ($ubahSandi) {
             $hash = password_hash($new, PASSWORD_DEFAULT);
@@ -35,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash('success', 'Profil berhasil diperbarui.');
         redirect('edit_profil.php');
     }
-    $me['nama'] = $nama;
+    $me['nama'] = $nama; $me['no_hp'] = $hp;
 }
 $f = flash();
 function pw_field(string $name, string $ph): string {
@@ -66,6 +68,8 @@ function pw_field(string $name, string $ph): string {
       <div class="pill-field alt"><input name="nama" maxlength="100" required value="<?= e($me['nama']) ?>"></div>
       <label>Email:</label>
       <div class="pill-field"><input value="<?= e($me['email']) ?>" disabled></div>
+      <label>No. WhatsApp (opsional, dipakai penemu/pengklaim untuk janjian):</label>
+      <div class="pill-field alt"><input type="tel" name="no_hp" maxlength="20" placeholder="08123456789" value="<?= e($me['no_hp'] ?? '') ?>"></div>
       <label>Tanggal Daftar:</label>
       <div class="pill-field alt"><?= icon('calendar') ?><input value="<?= e(date('j F Y', strtotime($me['tanggal_dibuat']))) ?>" disabled></div>
       <hr>

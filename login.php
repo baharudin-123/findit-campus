@@ -14,6 +14,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (login_blocked($db, $email)) {
         $error = 'Terlalu banyak percobaan login. Coba lagi dalam ' . LOGIN_WINDOW . ' menit.';
+    } elseif ($u && $u['peran'] === 'admin') {
+        // Akun admin hanya boleh masuk lewat /admin/login.php. Pesannya sengaja sama dengan salah sandi.
+        login_fail($db, $email);
+        $error = 'Email atau kata sandi salah.';
     } elseif ($u && password_verify($pass, $u['password']) && $u['status_akun'] !== 'Aktif') {
         $error = 'Akun Anda dinonaktifkan. Hubungi admin kampus.';
     } elseif ($u && password_verify($pass, $u['password'])) {

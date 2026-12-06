@@ -12,6 +12,8 @@ textarea{resize:vertical;width:100%}
 .login .l{flex:0 0 45%;background:var(--side);display:flex;align-items:center;justify-content:center;color:#fff;text-align:center}
 .logo{font-size:64px;font-weight:700;letter-spacing:-2px}
 .logo small{display:block;font-size:16px;font-weight:400;letter-spacing:0}
+.logo-img{display:block;width:100%;height:auto;background:#fff;border-radius:16px;padding:10px 14px}
+.login .l .logo{width:min(380px,80%)}
 .login .r{flex:1;background:#fff;display:flex;align-items:center;justify-content:center}
 .login form{width:min(380px,86%);display:flex;flex-direction:column;gap:10px}
 .pill{align-self:center;background:var(--pri-l);color:#8a3fa8;font-weight:700;padding:6px 22px;border-radius:99px}
@@ -27,7 +29,7 @@ textarea{resize:vertical;width:100%}
 .err{color:#c0392b;font-size:13px;min-height:16px;text-align:center}
 /* app */
 .side{position:fixed;inset:0 auto 0 0;width:248px;background:var(--side);padding:24px 16px;color:#fff;overflow:auto}
-.side .logo{font-size:40px;margin:0 0 28px 6px}
+.side .logo{margin:0 0 28px}
 .side a{display:block;padding:11px 14px;border-radius:10px;font-size:17px;margin-bottom:8px;color:#f1ecf6;text-decoration:none}
 .side a.on{background:#fff;color:var(--pri)}
 .side hr{border:0;border-top:1px solid #8a4fb0;margin:16px 0}
@@ -46,7 +48,7 @@ textarea{resize:vertical;width:100%}
 .card h3{font-size:20px;margin-bottom:14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:24px 28px 0}
 .stat{background:#fff;border-radius:12px;padding:18px;text-align:center;box-shadow:0 3px 6px #0002}
-.stat b{display:block;font-size:34px;margin-top:10px}
+.stat-ico{width:60px;height:60px;object-fit:contain;display:block;margin:0 auto}.stat b{display:block;font-size:34px;margin-top:10px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
 .bar form{display:contents}.bar .sp{flex:1}
 .chip{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:13px;text-decoration:none;color:var(--txt);display:inline-block}
@@ -100,3 +102,13 @@ td small{display:block;color:var(--mut)}
 .ibtn{display:inline}.ibtn form{display:inline}
 @media(max-width:800px){.g2{grid-template-columns:1fr}.mrow{flex-direction:column}
  .side{position:static;width:auto}.main{margin:0;padding-top:0}.login .l{display:none}.gs input{width:140px}.card,.g2,.stats,.flash{margin-left:14px;margin-right:14px}}
+
+/* lupa / reset sandi admin */
+.login .ok{color:#1a7f4b;font-size:13px;text-align:center;min-height:18px}
+.login .big{font-size:56px;text-align:center;line-height:1}
+.login .note{background:#f4eef9;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#555;text-align:center}
+.login .dbg{background:#eaf7ef;border-radius:8px;padding:10px 12px;font-size:12px;word-break:break-all;color:#1a7f4b}
+
+/* ikon mata coret (sesuai desain Figma) */
+.pwrap .eye{top:50%;transform:translateY(-50%);right:12px;padding:0;border:0;color:#111;display:flex;align-items:center}
+.pwrap input{padding-right:46px}

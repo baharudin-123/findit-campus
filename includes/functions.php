@@ -2,6 +2,9 @@
 require_once __DIR__ . '/../config/database.php';
 
 if (session_status() === PHP_SESSION_NONE) {
+    // Sesi admin dan sesi user dipisah (nama cookie beda) supaya login admin di satu tab
+    // tidak menimpa login user di tab lain pada browser yang sama.
+    if (strpos($_SERVER['SCRIPT_NAME'] ?? '', '/admin/') !== false) session_name('FINDIT_ADMIN');
     session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
     session_start();
 }
